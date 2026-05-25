@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한화포레나미아 분석기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface2: #EDECE8;
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #18171A;
+    --text-muted: #6B6A68;
+    --text-hint: #9C9B96;
+    --blue: #2563EB;
+    --blue-light: #EFF6FF;
+    --blue-text: #1D4ED8;
+    --green: #16A34A;
+    --green-light: #F0FDF4;
+    --green-text: #15803D;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --amber-text: #B45309;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+    --red-text: #B91C1C;
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .nav-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .nav-logo {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .nav-logo span { color: var(--blue); }
+
+  /* 평형 탭 */
+  .pyeong-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .pyeong-tabs::-webkit-scrollbar { display: none; }
+  .pyeong-tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pyeong-tab:hover { background: var(--surface2); color: var(--text); }
+  .pyeong-tab.active { background: var(--text); color: #fff; }
+
+  /* MAIN */
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 36px 20px 80px;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--blue-light);
+    color: var(--blue-text);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.25;
+  }
+  .hero h1 span { color: var(--blue); }
+  .hero p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* PYEONG HEADER */
+  .pyeong-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pyeong-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .pyeong-title span { color: var(--blue); }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-hint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+  }
+
+  /* METRICS */
+  .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 480px) { .metric-grid { grid-template-columns: 1fr 1fr; } }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+  }
+  .metric-label { font-size: 11px; font-weight: 700; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
+  .metric-value.good { color: var(--green); }
+  .metric-value.warn { color: var(--amber); }
+  .metric-value.bad  { color: var(--red); }
+  .metric-sub { font-size: 11px; color: var(--text-hint); margin-top: 4px; }
+
+  /* RESULT BOX */
+  .result-box {
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .result-box.green { background: var(--green-light); border: 1px solid rgba(22,163,74,0.2); }
+  .result-box.amber { background: var(--amber-light); border: 1px solid rgba(217,119,6,0.2); }
+  .result-box.red   { background: var(--red-light);   border: 1px solid rgba(220,38,38,0.2); }
+  .result-icon { font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 1px; }
+  .result-text-title { font-size: 14px; font-weight: 700; }
+  .result-box.green .result-text-title { color: var(--green-text); }
+  .result-box.amber .result-text-title { color: var(--amber-text); }
+  .result-box.red   .result-text-title { color: var(--red-text); }
+  .result-text-desc { font-size: 12px; margin-top: 4px; line-height: 1.6; }
+  .result-box.green .result-text-desc { color: var(--green-text); }
+  .result-box.amber .result-text-desc { color: var(--amber-text); }
+  .result-box.red   .result-text-desc { color: var(--red-text); }
+
+  /* FAIR VALUE CARD */
+  .fair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .fair-item-label { font-size: 11px; font-weight: 700; color: var(--text-hint); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+  .fair-item-val { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .fair-item-note { font-size: 11px; color: var(--text-hint); margin-top: 3px; }
+
+  /* RATIO BAR */
+  .ratio-track { height: 10px; background: var(--surface2); border-radius: 5px; overflow: hidden; position: relative; }
+  .ratio-zone  { position: absolute; top: 0; bottom: 0; background: rgba(22,163,74,0.2); }
+  .ratio-fill  { height: 100%; border-radius: 5px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+  .ratio-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-hint); margin-top: 4px; position: relative; }
+
+  /* BADGES */
+  .badge-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 20px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-green { background: var(--green-light); color: var(--green-text); }
+  .badge-blue  { background: var(--blue-light);  color: var(--blue-text); }
+  .badge-gray  { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+  .badge-red   { background: var(--red-light);   color: var(--red-text); }
+
+  /* INFO BOX */
+  .info-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .info-box-title { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
+  .info-box-body  { display: flex; flex-direction: column; gap: 7px; }
+  .info-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .info-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .info-dot.blue  { background: var(--blue); }
+  .info-dot.green { background: var(--green); }
+  .info-dot.gray  { background: var(--text-hint); }
+  .info-row strong { color: var(--text); font-weight: 700; }
+
+  /* ALL UNITS TABLE */
+  .units-table { width: 100%; border-collapse: collapse; }
+  .units-table th {
+    font-size: 11px; font-weight: 700; color: var(--text-hint);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0 12px 12px; text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  .units-table th:first-child { text-align: left; }
+  .units-table td {
+    padding: 13px 12px; font-size: 14px; font-weight: 600;
+    border-bottom: 1px solid var(--border); text-align: right;
+    vertical-align: middle;
+  }
+  .units-table td:first-child { text-align: left; font-weight: 800; }
+  .units-table tr:last-child td { border-bottom: none; }
+  .units-table tr { cursor: pointer; transition: background 0.12s; }
+  .units-table tr:hover td { background: var(--bg); }
+  .units-table tr.active-row td { background: var(--blue-light); }
+  .units-table tr.active-row td:first-child { color: var(--blue-text); }
+  .ratio-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .ratio-mini-track { width: 60px; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .ratio-mini-fill  { height: 100%; border-radius: 3px; }
+
+  footer {
+    text-align: center;
+    padding: 28px 20px;
+    font-size: 12px;
+    color: var(--text-hint);
+    border-top: 1px solid var(--border);
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">한화포레나미아 <span>분석기</span></div>
+    <div class="pyeong-tabs" id="pyeong-tabs"></div>
+  </div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="hero-badge">전세가율 기반 매매가 적정성 판별</div>
+    <h1><span>한화포레나미아</span><br>지금 얼마가 적정가일까?</h1>
+    <p>전세가 평균 기준으로 적정 매매가를 산출하고<br>현재 매매가가 얼마나 벗어났는지 분석합니다</p>
+  </div>
+
+  <!-- 평형 헤더 -->
+  <div class="pyeong-header">
+    <div class="pyeong-title"><span id="display-pyeong">39㎡</span> 분석</div>
+    <div class="badge-row" id="unit-badges" style="margin-bottom:0;"></div>
+  </div>
+
+  <!-- 핵심 수치 3개 -->
+  <div class="metric-grid">
+    <div class="metric">
+      <div class="metric-label">최근 전세가 평균</div>
+      <div class="metric-value" id="v-jeonse">—</div>
+      <div class="metric-sub">최근 3개월 · 신규계약</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">최근 매매가 평균</div>
+      <div class="metric-value" id="v-price">—</div>
+      <div class="metric-sub">최근 3개월 · 최고·최저 제외</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">현재 전세가율</div>
+      <div class="metric-value" id="v-ratio">—</div>
+      <div class="metric-sub" id="v-ratio-sub">기준 65%</div>
+    </div>
+  </div>
+
+  <!-- 산정 기준 안내 -->
+  <div class="info-box">
+    <div class="info-box-title">📋 평균값 산정 기준</div>
+    <div class="info-box-body">
+      <div class="info-row"><span class="info-dot blue"></span><strong>매매가 평균</strong> — 최근 3개월 실거래 기준. 최고가·최저가 제외 후 나머지 실거래가의 평균</div>
+      <div class="info-row"><span class="info-dot green"></span><strong>전세가 평균</strong> — 최근 3개월 신규 계약 기준. 갱신·재계약 건 제외, 신규 계약 건만 산정</div>
+    </div>
+  </div>
+
+  <!-- 오버/언더슈팅 결과 -->
+  <div id="shooting-result"></div>
+
+  <!-- 적정가 분석 카드 -->
+  <div class="card">
+    <div class="card-title" id="fair-card-title">기준 전세가율 65% 기준 적정가 분석</div>
+    <div class="fair-grid">
+      <div>
+        <div class="fair-item-label">적정 매매가</div>
+        <div class="fair-item-val" id="v-fair">—</div>
+        <div class="fair-item-note" id="v-fair-note">전세가 ÷ 0.65</div>
+      </div>
+      <div>
+        <div class="fair-item-label">현재 매매가</div>
+        <div class="fair-item-val" id="v-cur-price">—</div>
+        <div class="fair-item-note">최근 평균</div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;color:var(--text-muted);font-weight:600;">전세가율 게이지</span>
+        <strong id="ratio-pct" style="font-size:13px;"></strong>
+      </div>
+      <div class="ratio-track">
+        <div class="ratio-zone" id="ratio-zone"></div>
+        <div class="ratio-fill" id="ratio-fill" style="width:0%;"></div>
+      </div>
+      <div class="ratio-labels">
+        <span>0%</span>
+        <span id="benchmark-label" style="position:absolute;transform:translateX(-50%);">기준 65%</span>
+        <span>100%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전 평형 한눈에 보기 -->
+  <div class="card" style="margin-top:8px;">
+    <div class="card-title">전 평형 비교</div>
+    <table class="units-table" id="all-units-table">
+      <thead>
+        <tr>
+          <th>평형</th>
+          <th>매매가</th>
+          <th>전세가</th>
+          <th>전세가율</th>
+          <th>적정가 대비</th>
+        </tr>
+      </thead>
+      <tbody id="units-tbody"></tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  모든 계산은 참고용이며 실제 거래가는 개별 계약 조건에 따라 다를 수 있습니다.<br>
+  데이터는 최근 3개월 실거래 기준 샘플입니다.
+</footer>
+
+<script>
+// ─── 데이터 ───────────────────────────────────────────────
+// benchmark: 5급지(신축) 기준 65%
+const UNITS = [
+  { pyeong: '39㎡',  price: 55500,  jeonse: 36000, benchmark: 65 },
+  { pyeong: '53㎡',  price: 74333,  jeonse: 54000, benchmark: 65 },
+  { pyeong: '59㎡',  price: 87000,  jeonse: 60000, benchmark: 65 },
+  { pyeong: '74㎡',  price: 92000,  jeonse: 65000, benchmark: 65 },
+  { pyeong: '80㎡',  price: 101666, jeonse: 66500, benchmark: 65 },
+  { pyeong: '84㎡',  price: 108000, jeonse: 85000, benchmark: 65 },
+];
+
+// ─── 상태 ───────────────────────────────────────────────
+let currentIdx = 0;
+
+// ─── 유틸 ───────────────────────────────────────────────
+function fmtMan(man) {
+  man = Math.round(man);
+  if (man >= 10000) {
+    const eok = Math.floor(man / 10000);
+    const rem = man % 10000;
+    if (rem === 0) return eok + '억';
+    if (rem % 1000 === 0) return eok + '억 ' + (rem / 1000) + '천';
+    return eok + '억 ' + rem.toLocaleString() + '만';
+  }
+  return man.toLocaleString() + '만';
+}
+
+// ─── 탭 초기화 ───────────────────────────────────────────
+function initTabs() {
+  const wrap = document.getElementById('pyeong-tabs');
+  wrap.innerHTML = UNITS.map((u, i) => `
+    <button class="pyeong-tab${i === 0 ? ' active' : ''}" onclick="selectUnit(${i})">${u.pyeong}</button>
+  `).join('');
+}
+
+// ─── 단위 선택 ───────────────────────────────────────────
+function selectUnit(idx) {
+  currentIdx = idx;
+  // 탭 활성화
+  document.querySelectorAll('.pyeong-tab').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  renderUnit(idx);
+  renderTable();
+}
+
+// ─── 단위 렌더링 ─────────────────────────────────────────
+function renderUnit(idx) {
+  const u         = UNITS[idx];
+  const ratio     = u.jeonse / u.price * 100;
+  const fairPrice = u.jeonse / (u.benchmark / 100);
+  const shooting  = u.price - fairPrice;
+
+  // 헤더
+  document.getElementById('display-pyeong').textContent = u.pyeong;
+
+  // 배지
+  const ratioClass = ratio >= u.benchmark ? 'badge-green' : ratio >= u.benchmark - 10 ? 'badge-gray' : 'badge-red';
+  const ratioLabel = ratio >= u.benchmark ? '전세가율 양호' : ratio >= u.benchmark - 10 ? '전세가율 보통' : '전세가율 낮음';
+  document.getElementById('unit-badges').innerHTML = `
+    <span class="badge badge-blue">5급지 · 신축</span>
+    <span class="badge badge-gray">기준 전세가율 ${u.benchmark}%</span>
+    <span class="badge ${ratioClass}">${ratioLabel}</span>`;
+
+  // 핵심 수치
+  document.getElementById('v-jeonse').textContent = fmtMan(u.jeonse);
+  document.getElementById('v-price').textContent  = fmtMan(u.price);
+
+  const ratioEl = document.getElementById('v-ratio');
+  ratioEl.textContent = ratio.toFixed(1) + '%';
+  ratioEl.className   = 'metric-value ' + (ratio >= u.benchmark ? 'good' : ratio >= u.benchmark - 10 ? 'warn' : 'bad');
+  document.getElementById('v-ratio-sub').textContent = `기준 ${u.benchmark}%`;
+
+  // 적정가 카드
+  document.getElementById('fair-card-title').textContent = `기준 전세가율 ${u.benchmark}% 기준 적정가 분석`;
+  document.getElementById('v-fair').textContent     = fmtMan(fairPrice);
+  document.getElementById('v-cur-price').textContent = fmtMan(u.price);
+  document.getElementById('v-fair-note').textContent = `전세가 ÷ ${(u.benchmark / 100).toFixed(2)}`;
+
+  // 게이지
+  const fillPct   = Math.min(ratio, 100);
+  const fillColor = ratio >= u.benchmark ? 'var(--green)' : ratio >= u.benchmark - 10 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('ratio-fill').style.width      = fillPct + '%';
+  document.getElementById('ratio-fill').style.background = fillColor;
+  document.getElementById('ratio-pct').textContent       = ratio.toFixed(1) + '%';
+
+  const bLabel = document.getElementById('benchmark-label');
+  bLabel.textContent  = `기준 ${u.benchmark}%`;
+  bLabel.style.left   = u.benchmark + '%';
+
+  document.getElementById('ratio-zone').style.left  = u.benchmark + '%';
+  document.getElementById('ratio-zone').style.width = '5%';
+
+  // 오버/언더슈팅
+  const absAmt  = Math.abs(shooting);
+  const pctDiff = Math.abs(shooting / fairPrice * 100);
+  let boxClass, icon, title, desc;
+  if (shooting > 300) {
+    boxClass = 'red'; icon = '📈';
+    title = `오버슈팅 ${fmtMan(absAmt)}`;
+    desc  = `기준 전세가율 ${u.benchmark}% 기준 적정 매매가(${fmtMan(fairPrice)})보다 ${fmtMan(absAmt)}(${pctDiff.toFixed(1)}%) 높게 거래 중입니다. 고평가 구간입니다.`;
+  } else if (shooting < -300) {
+    boxClass = 'green'; icon = '📉';
+    title = `언더슈팅 ${fmtMan(absAmt)}`;
+    desc  = `기준 전세가율 ${u.benchmark}% 기준 적정 매매가(${fmtMan(fairPrice)})보다 ${fmtMan(absAmt)}(${pctDiff.toFixed(1)}%) 낮게 거래 중입니다. 저평가 진입 기회일 수 있습니다.`;
+  } else {
+    boxClass = 'amber'; icon = '➡️';
+    title = '적정 수준';
+    desc  = `현재 매매가(${fmtMan(u.price)})가 ${u.benchmark}% 기준 적정가(${fmtMan(fairPrice)})와 거의 일치합니다.`;
+  }
+  document.getElementById('shooting-result').innerHTML = `
+    <div class="result-box ${boxClass}">
+      <div class="result-icon">${icon}</div>
+      <div>
+        <div class="result-text-title">${title}</div>
+        <div class="result-text-desc">${desc}</div>
+      </div>
+    </div>`;
+}
+
+// ─── 전 평형 테이블 ──────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('units-tbody');
+  tbody.innerHTML = UNITS.map((u, i) => {
+    const ratio     = u.jeonse / u.price * 100;
+    const fairPrice = u.jeonse / (u.benchmark / 100);
+    const diff      = u.price - fairPrice;
+    const diffPct   = diff / fairPrice * 100;
+    const isActive  = i === currentIdx;
+
+    const ratioColor = ratio >= u.benchmark ? 'var(--green)' : ratio >= u.benchmark - 10 ? 'var(--amber)' : 'var(--red)';
+    const diffText   = diff > 300
+      ? `<span style="color:var(--red-text);font-weight:700;">+${fmtMan(diff)} <small>(+${diffPct.toFixed(1)}%)</small></span>`
+      : diff < -300
+      ? `<span style="color:var(--green-text);font-weight:700;">${fmtMan(diff)} <small>(${diffPct.toFixed(1)}%)</small></span>`
+      : `<span style="color:var(--amber-text);font-weight:700;">≈ 적정</span>`;
+
+    return `<tr class="${isActive ? 'active-row' : ''}" onclick="selectUnit(${i})">
+      <td>${u.pyeong}</td>
+      <td>${fmtMan(u.price)}</td>
+      <td>${fmtMan(u.jeonse)}</td>
+      <td>
+        <div class="ratio-cell">
+          <span style="font-weight:700;color:${ratioColor};">${ratio.toFixed(1)}%</span>
+          <div class="ratio-mini-track">
+            <div class="ratio-mini-fill" style="width:${Math.min(ratio,100)}%;background:${ratioColor};"></div>
+          </div>
+        </div>
+      </td>
+      <td>${diffText}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── 초기 실행 ─────────────────────────────────────────
+initTabs();
+renderUnit(0);
+renderTable();
+</script>
+</body>
+</html>
